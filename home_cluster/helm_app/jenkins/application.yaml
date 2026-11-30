@@ -78,7 +78,7 @@ spec:
             - ansicolor:542.v03d235fee02d
             - apache-httpcomponents-client-5-api:5.6.4-204.vfa_29df89ffcf
             - commons-collections4-api:4.5.0-8.va_d5448ef9011
-            - dark-theme:652.vea_da_dfea_e769
+            - dark-theme:718.ve3a_e9f46de71
             - favorite:2.267.vb_90d08408081
             - github-branch-source:1983.vfa_27ed961853
             - hashicorp-vault-plugin:384.vda_86ec66c537
@@ -147,7 +147,7 @@ spec:
                 appearance:
                   themeManager:
                     disableUserThemes: true
-                    theme: "darkSystem"
+                    theme: "dark"
                 security:
                   gitHostKeyVerificationConfiguration:
                     sshHostKeyVerificationStrategy: "noHostKeyVerificationStrategy"
