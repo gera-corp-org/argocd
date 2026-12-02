@@ -147,7 +147,9 @@ spec:
                 appearance:
                   themeManager:
                     disableUserThemes: true
-                    theme: "dark"
+                    theme:
+                      light: "none"
+                      dark: "dark"
                 security:
                   gitHostKeyVerificationConfiguration:
                     sshHostKeyVerificationStrategy: "noHostKeyVerificationStrategy"
