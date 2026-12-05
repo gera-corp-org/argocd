@@ -49,6 +49,7 @@ data:
     WHOIS_HOST = os.environ.get("WHOIS_HOST", "whois.tcinet.ru")
     WHOIS_PORT = int(os.environ.get("WHOIS_PORT", "43"))
     REFRESH = int(os.environ.get("REFRESH_SECONDS", "21600"))
+    RETRY = int(os.environ.get("RETRY_SECONDS", "60"))
     LISTEN_PORT = int(os.environ.get("PORT", "9223"))
 
     PAID_RE = re.compile(r"paid-till:\s*(\S+)", re.I)
@@ -82,27 +83,39 @@ data:
 
 
     def refresh_once():
+        all_ok = True
         for domain in DOMAINS:
-            try:
-                body = whois(domain)
-                m = PAID_RE.search(body) or FREE_RE.search(body)
-                if not m:
-                    raise ValueError("no paid-till/free-date in whois response")
-                exp = parse_date(m.group(1))
-                days = (exp - datetime.now(timezone.utc)).total_seconds() / 86400.0
+            err = None
+            for attempt in range(3):
+                try:
+                    body = whois(domain)
+                    m = PAID_RE.search(body) or FREE_RE.search(body)
+                    if not m:
+                        raise ValueError("no paid-till/free-date in whois response")
+                    exp = parse_date(m.group(1))
+                    days = (exp - datetime.now(timezone.utc)).total_seconds() / 86400.0
+                    with lock:
+                        state[domain] = (days, 1, exp.timestamp())
+                    print("ok %s -> %s (%.1f days)" % (domain, exp.isoformat(), days), flush=True)
+                    err = None
+                    break
+                except Exception as exc:
+                    err = exc
+                    time.sleep(5 * (attempt + 1))
+            if err is not None:
+                all_ok = False
                 with lock:
-                    state[domain] = (days, 1, exp.timestamp())
-                print("ok %s -> %s (%.1f days)" % (domain, exp.isoformat(), days), flush=True)
-            except Exception as exc:
-                with lock:
-                    state[domain] = (-1.0, 0, 0.0)
-                print("error %s: %s" % (domain, exc), flush=True)
+                    prev = state.get(domain)
+                    # keep the last good date, flag only the probe as failed
+                    state[domain] = (prev[0], 0, prev[2]) if prev else (-1.0, 0, 0.0)
+                print("error %s: %s" % (domain, err), flush=True)
+        return all_ok
 
 
     def refresher():
         while True:
-            refresh_once()
-            time.sleep(REFRESH)
+            ok = refresh_once()
+            time.sleep(REFRESH if ok else RETRY)
 
 
     class Handler(BaseHTTPRequestHandler):
