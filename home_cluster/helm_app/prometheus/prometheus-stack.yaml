@@ -36,7 +36,7 @@ spec:
   source:
     repoURL: 'https://prometheus-community.github.io/helm-charts'
     chart: kube-prometheus-stack
-    targetRevision: 94.*
+    targetRevision: 95.*
     helm:
       valuesObject:
         defaultRules:
