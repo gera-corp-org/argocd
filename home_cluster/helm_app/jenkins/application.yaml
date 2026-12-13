@@ -54,6 +54,8 @@ spec:
             tagLabel: jdk25
             pullPolicy: IfNotPresent
           testEnabled: false
+          # Jetty request header limit, winstone default is 8192 -> 431 when browser cookie header grows
+          jenkinsOpts: "--requestHeaderSize=65536"
           podSecurityContextOverride:
             runAsUser: 1000
             runAsNonRoot: true
