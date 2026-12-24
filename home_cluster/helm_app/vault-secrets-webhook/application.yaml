@@ -94,7 +94,7 @@ spec:
   source:
     repoURL: ghcr.io/bank-vaults/helm-charts
     chart: vault-secrets-webhook
-    targetRevision: 1.23.1
+    targetRevision: 1.*
     helm:
       releaseName: bank-vault
       valuesObject:
