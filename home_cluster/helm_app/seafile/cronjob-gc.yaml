@@ -63,7 +63,7 @@ spec:
           automountServiceAccountToken: false
           containers:
           - name: gc
-            image: docker.io/seafileltd/seafile-mc:13.0.25
+            image: docker.io/seafileltd/seafile-mc:14.0.12
             command:
             - /bin/bash
             - -c
