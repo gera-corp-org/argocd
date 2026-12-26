@@ -1,0 +1,37 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: openmediavault-alerts
+  namespace: monitoring
+  labels:
+    app: kube-prometheus-stack
+    app.kubernetes.io/instance: kube-prometheus-stack
+spec:
+  groups:
+  - name: openmediavault-alerts
+    rules:
+      # OMV exposes a collectd write_prometheus exporter (192.168.1.155:9103)
+      # with collectd_df_df_complex{type="free|used|reserved"}; it does NOT
+      # expose node_filesystem_* metrics, so the upstream NodeFilesystem/*
+      # rules never see the NAS. Total = free + used + reserved.
+      - alert: OmvFilesystemSpaceLow
+        annotations:
+          summary: OMV filesystem {{ $labels.df }} space low (instance {{ $labels.instance }})
+          description: "Only {{ printf \"%.1f\" $value }}% free on {{ $labels.df }}\n  VALUE = {{ $value }}"
+        expr: |
+          (sum by (instance, df) (collectd_df_df_complex{job="openmediavault",type="free"})
+           / sum by (instance, df) (collectd_df_df_complex{job="openmediavault",type=~"free|used|reserved"})) * 100 < 15
+        for: 15m
+        labels:
+          severity: warning
+
+      - alert: OmvFilesystemSpaceCritical
+        annotations:
+          summary: OMV filesystem {{ $labels.df }} almost full (instance {{ $labels.instance }})
+          description: "Only {{ printf \"%.1f\" $value }}% free on {{ $labels.df }}\n  VALUE = {{ $value }}"
+        expr: |
+          (sum by (instance, df) (collectd_df_df_complex{job="openmediavault",type="free"})
+           / sum by (instance, df) (collectd_df_df_complex{job="openmediavault",type=~"free|used|reserved"})) * 100 < 5
+        for: 15m
+        labels:
+          severity: critical
