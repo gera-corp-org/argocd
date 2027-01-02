@@ -74,6 +74,10 @@ spec:
             InfoInhibitor: true
             KubeMemoryOvercommit: true
             KubeCPUOvercommit: true
+            # NFS-CSI отдаёт kubelet'у размер NFS-шары, а не подкаталога PVC,
+            # поэтому все PVC на nfs-csi разом "заполняются" при росте /srv (20
+            # алертов). Реальный остаток шары покрывает OmvFilesystemSpaceLow.
+            KubePersistentVolumeFillingUp: true
         alertmanager:
           enabled: true
           config:
