@@ -44,7 +44,10 @@ metadata:
   name: seafile-gc
   namespace: seafile
 spec:
-  schedule: 0 3 * * 0
+  # Ежедневно, а не раз в неделю: библиотека backup-1c перезаписывается на 3-6 GiB в
+  # сутки, история у неё хранится 2 дня, и при недельном GC мусор копил до 16 GiB
+  # (40G blocks против 20G логических, /srv доходил до 92%).
+  schedule: 0 3 * * *
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 3
